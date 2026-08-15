@@ -87,24 +87,27 @@ Full screen updates don't seem to seamlessly switch back to partial updates with
 
 ### Must
 
-* Error handling (WiFi, general)
+* Error handling (for WiFi and in general). Add some display to the screen to show we don't have a successful network connection, and an automatic retry-backoff on reconnecting to the Wifi and also to fetch data from endpoints.
+* Test with a Pico as well as a Pico 2, as the Pico has an RTC built-in which the Pico 2 does not.
 
 ### Should
 
+* Add icons and data for the current day's weather forecast, from some yet-to-be-determined free weather api. 
+* Change to the following day's forecast sometime in the evening.
 * Add segment(s) for every 10/15 seconds passing, after working out the screen update "cost" of the extra refreshes.
 
 ### Could
 
+* Update screen display code to be cleaner with less options like word wrapping lines which does unintuitive-to-me things to the layout when not configured correctly.  
 * Add WiFi connecting message/screen.
 * Add WiFi icon for if/when this loses wifi connection or has any network errors on getting NTP/Time.now. After setting up NTP, would anything fail or need error handling later on? How much does the Pico 2 drift without built-in NTP support?
 * Add icon for whether powered, or on battery, can I tell with the Lipo shim if the battery is charging? I'd hope so.
 * Add an alarm.
 * Add a battery percentage indicator when running off battery power.
+* Add a button (or touchscreen input?) to switch display to show WiFi details, SSID, connection strength, IP and MAC address.
 
-https://timeapi.world/examples
-https://rapidapi.com/sleeyax/api/world-time-api3
-Doesn't work
 
 ### DST adjustment
 Get time from time.now API, `curl https://time.now/developer/api/timezone/Europe/London | jq .`
 
+https://timeapi.world/examples and https://rapidapi.com/sleeyax/api/world-time-api3 is also an option, which also returns the `dst_from` and `dst_until` values, not that I need them at the moment.
