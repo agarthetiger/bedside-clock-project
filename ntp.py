@@ -7,8 +7,10 @@ import time
 import struct
 import machine
 
+# Local imports
+import secrets
+import wifi
 
-from secrets import secrets
 
 NTP_DELTA = 2208988800
 host = "uk.pool.ntp.org"
@@ -34,35 +36,14 @@ def set_time():
     t = time.gmtime(tm)
     rtc.datetime((t[0],t[1],t[2],t[6]+1,t[3],t[4],t[5],0))
 
-wlan = network.WLAN(network.STA_IF)
 
-# Set up Wifi connection details
-ssid = secrets['ssid']
-password = secrets['pw']
-rp2.country('GB') # change to <your> country code
-ip = secrets['ip']
-netmask = secrets['netmask']
-gateway = secrets['gateway']
-dns = secrets['dns']
+wlan = wifi.init(secrets.secrets['ssid'], secrets.secrets['password'])
 
-# Connect to Wifi
-wlan.active(True) # activate the interface
-if not wlan.isconnected(): # check if connected to an AP
-    print('Connecting to network...')
-    wlan.connect(ssid, password) # connect to an AP
-    wlan.ifconfig((ip,netmask,gateway,dns))
-    while not wlan.isconnected(): # wait till we are connected
-        print('.', end='')
-        time.sleep(0.1)
-    print()
-    print('Connected:', wlan.isconnected())
-else:
-    print("Already connected!")
 
 led_onboard = machine.Pin('LED', machine.Pin.OUT)
 led_onboard.value(0)
 
-file = open("timestamps.txt", "a")
+# file = open("timestamps.txt", "a")
 
 #Set our RTC
 set_time()
@@ -73,8 +54,8 @@ while True:
     timestring="%04d-%02d-%02d %02d:%02d:%02d"%(timestamp[0:3] +
                                                 timestamp[4:7])
     print(timestring)
-    file.write(timestring + "\n")
-    file.flush()
+    # file.write(timestring + "\n")
+    # file.flush()
     led_onboard.value(1)
     time.sleep(0.01)
     led_onboard.value(0)

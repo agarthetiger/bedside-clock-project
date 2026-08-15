@@ -38,6 +38,10 @@ To display a digital clock we'll need a large font with all the digits `01234567
 
 On the [Waveshare Wiki - Application Programming Interface](https://www.waveshare.com/wiki/Pico-ePaper-2.9#Application_Programming_Interface), under the C code description, it has methods for drawing individual characters and strings with 5 different font sizes, from 8px to 24px in 4px increments. The screenshots show the 24px font as 97KB, which is about 40% of the RAM on a Pico. I presume this could be smaller if this file only contained digits and not a full alphabet character set.
 
+#### Font size
+
+For a 296px wide screen, to fill the whole screen with numbers, I will start from a 40pt font (which is about 53px tall based on an online converter) and see how large the resulting file size is. I don't yet know what my font limit is, based on 520KB RAM. 
+
 #### Free digital clock fonts
 
 Completely unnecessary with an e-paper pixel display, however here are some free fonts to test with. 
@@ -53,8 +57,54 @@ e-ink displays are not the best for full-screen updates in terms of speed or fli
 
 Credit to Peter Hinch who much of the work and source code for various font display came from. 
 
+Also, shout out to the <a href="https://time.now">World Time API by Time.Now</a> which this project also calls out to for data such as the current DST and day of the week.
+
 # References
 
-* https://github.com/peterhinch/micropython-font-to-py
+* https://github.com/peterhinch/micropython-font-to-py/blob/master/FONT_TO_PY.md - Create custom fonts for micropython with python
+* https://www.youtube.com/watch?v=AUsZhKd26A4 - What is ROMFS and how to use it
 * https://thepihut.com/blogs/raspberry-pi-tutorials/advanced-text-with-micropython-on-raspberry-pi-pico-displays
-* http://www.d3noob.org/2023/04/using-real-time-clock-rtc-with.html
+* http://www.d3noob.org/2023/04/using-real-time-clock-rtc-with.html - Using an RTC from micropython (Raspberry Pico only)
+
+
+# Work in progress
+
+## Screen refresh and Partial updates
+
+Code from https://github.com/waveshare/Pico_ePaper_Code/blob/master/python/Pico_ePaper-2.9.py is good for partial refresh. Need to figure out how to use this is an alternative font.
+
+or
+
+Code from https://github.com/peterhinch/micropython-nano-gui/blob/master/gui/demos/epd29_sync.py uses custom fonts but how to get it to perform a partial update. 
+
+Layout of things on the screen especially when trying a partial update is also confusing. No developer tools like when testing out css.
+
+Note there can be some ghosting of previous black pixels turned white, which is present until a full refresh. To start with, just update the whole screen once per minute, keep it simple for now.
+
+Full screen updates don't seem to seamlessly switch back to partial updates with the waveshare driver code. With partial updates the time updated without any flicker which was nice, but the screen didn't always start off clear. Adding a set_full() method to toggle to the full or partial update doesn't switch as seamlessly as you'd expect. Setting the full (refresh) to false on initialisation, then set it to true to clear the display and back to false for partial updates of a mono-spaced font works ok. There is still some ghosting on startup but that clears after a minute or so of the clock running, which is fine for normal use. 
+
+## To Do
+
+### Must
+
+* Error handling (WiFi, general)
+
+### Should
+
+* Add segment(s) for every 10/15 seconds passing, after working out the screen update "cost" of the extra refreshes.
+
+### Could
+
+* Add WiFi connecting message/screen.
+* Add WiFi icon for if/when this loses wifi connection or has any network errors on getting NTP/Time.now. After setting up NTP, would anything fail or need error handling later on? How much does the Pico 2 drift without built-in NTP support?
+* Add icon for whether powered, or on battery, can I tell with the Lipo shim if the battery is charging? I'd hope so.
+* Add an alarm.
+* Add a battery percentage indicator when running off battery power.
+
+https://timeapi.world/examples
+https://rapidapi.com/sleeyax/api/world-time-api3
+Doesn't work
+
+### DST adjustment
+Get time from time.now API, `curl https://time.now/developer/api/timezone/Europe/London | jq .`
+

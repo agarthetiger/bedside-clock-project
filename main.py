@@ -16,7 +16,9 @@
 # LIABILITY WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
-#
+# 
+# For Raspberry Pico, not Pico 2. Code for smaller RAM but NTP/RTC functionality.
+# 
 # *****************************************************************************
 from utime import sleep
 
@@ -27,10 +29,10 @@ from e_paper_display import EPD_2in9_Landscape, EPD_HEIGHT, EPD_WIDTH
 
 BLACK = 0x00
 WHITE = 0xff
-uk.pool.ntp.org
 
+NTP_URL = 'uk.pool.ntp.org'
 
-displayed_time = ''
+display_time = '--:--'
 
 def display_msg(epd, msg):
     epd.fill_rect(220, 60, 10, 10, WHITE)
@@ -50,23 +52,27 @@ display_msg(epd, 'WiFi connected')
 
 # Draw the outline for the time to be displayed in
 
-inset = 5
-# (framebuf) rect (x, y, width, height, colour [, fill])
-epd.rect(inset, inset, EPD_WIDTH - 2 * inset, EPD_HEIGHT - 2 * inset, 0x00)
+border_inset = 5
+# (framebuf) rect (x, y, width, height, colour [, fill]) Default 1 pixel line width
+epd.rect(border_inset, border_inset, EPD_WIDTH - 2 * border_inset, EPD_HEIGHT - 2 * border_inset, BLACK)
 epd.display_base(epd.buffer)
 
 try:
     # Loop forever, we're a clock after all
     while True:
-
         # check the time, update the display appropriately the time to the nearest minute has changed
+        current_time = get_rtc_time()
+        if display_time != current_time:
+            display_time = current_time
+            update_screen(current_time)
 
         # check for wifi, check ntp every hour
+        
 
         # check the local weather forecast for the next hour/day (somehow, tbd) 
 
         # Pause until the next time to do something
-        sleep(5)
+        sleep(1)
 
 except Exception as e:
     print('Error occurred: ', e)

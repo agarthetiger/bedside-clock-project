@@ -1,13 +1,3 @@
-# *****************************************************************************
-# * | File        :   Pico_ePaper-2.9.py
-# * | Author      :   Waveshare team
-# * | Function    :   Electronic paper driver
-# * | Info        :   
-# *----------------
-# * | This version:   V1.0
-# * | Date        :   2021-03-16
-# # | Info        :   python demo
-# -----------------------------------------------------------------------------
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documnetation files (the "Software"), to deal
 # in the Software without restriction, including without limitation the rights
@@ -30,6 +20,14 @@
 from machine import Pin, SPI
 import framebuf
 import utime
+
+from epd_setup import epd
+
+# Local imports
+from writer import Writer
+
+# Font imports go here in final version
+
 
 # Display resolution
 EPD_WIDTH       = 128
@@ -112,8 +110,8 @@ class EPD_2in9_Landscape(framebuf.FrameBuffer):
         
         self.busy_pin = Pin(BUSY_PIN, Pin.IN, Pin.PULL_UP)
         self.cs_pin = Pin(CS_PIN, Pin.OUT)
-        self.width = EPD_WIDTH
-        self.height = EPD_HEIGHT
+        self.width = EPD_HEIGHT
+        self.height = EPD_WIDTH
 
         
         self.partial_lut = WF_PARTIAL_2IN9
@@ -154,34 +152,7 @@ class EPD_2in9_Landscape(framebuf.FrameBuffer):
 
         self.set_lut(self.full_lut)
         # EPD hardware init end
-        return 0
 
-    # Taken from portrait class
-    def init_4Gray(self):
-        self.reset()
-
-        self.read_busy()
-        self.send_command(0x12)  #SWRESET
-        self.read_busy() 
-
-        self.send_command(0x01) #Driver output control      
-        self.send_data(0x27)
-        self.send_data(0x01)
-        self.send_data(0x00)
-    
-        self.send_command(0x11) #data entry mode       
-        self.send_data(0x03)
-
-        self.set_window(8, 0, self.width, self.height-1)
-
-        self.send_command(0x3C)
-        self.send_data(0x04)
-    
-        self.set_cursor(1, 0)
-        self.read_busy()
-
-        self.set_lut(self.Gray4_lut)
-        # EPD hardware init end
         return 0
 
     def digital_write(self, pin, value):
@@ -359,81 +330,75 @@ class EPD_2in9_Landscape(framebuf.FrameBuffer):
         self.delay_ms(2000)
         self.module_exit()
 
-if __name__=='__main__':
+def main2():
     # Landscape
-    epd = EPD_2in9_Landscape()
-    epd.clear(0xff)
+    epdl = EPD_2in9_Landscape()
+    epdl.clear(0xff)
     
-    epd.fill(0xff)
-    epd.text("Waveshare", 5, 10, 0x00)
-    epd.text("Pico_ePaper-2.9", 5, 20, 0x00)
-    epd.text("Raspberry Pico", 5, 30, 0x00)
-    epd.display(epd.buffer)
-    utime.sleep(10)
+    epdl.fill(0xff)
+    epdl.rect(1, 1, EPD_HEIGHT - 2, EPD_WIDTH - 2, 0x00)
+    epdl.rect(2, 2, EPD_HEIGHT - 4, EPD_WIDTH - 4, 0x00)
     
-    # epd.vline(10, 40, 60, 0x00)
-    # epd.vline(120, 40, 60, 0x00)
-    # epd.hline(10, 40, 110, 0x00)
-    # epd.hline(10, 100, 110, 0x00)
-    # epd.line(10, 40, 120, 100, 0x00)
-    # epd.line(120, 40, 10, 100, 0x00)
-    # epd.display(epd.buffer)
-    # epd.delay_ms(2000)
-    
-    epd.rect(150, 5, 50, 55, 0x00)
-    epd.fill_rect(150, 65, 50, 115, 0x00)
-    epd.display_base(epd.buffer)
-    epd.delay_ms(2000)
-    
-    for i in range(0, 10):
-        epd.fill_rect(220, 60, 10, 10, 0xff)
-        epd.text(str(i), 222, 62, 0x00)
-        epd.display_partial(epd.buffer)
+    #epdl.text("Waveshare", 8, 10, 0x00)
+    #epdl.text("Pico_ePaper-2.9", 8, 20, 0x00)
+    #epdl.text("Raspberry Pico", 8, 30, 0x00)
+    epdl.display_base(epdl.buffer)
+    #utime.sleep(1)
 
-    # Portrait
-    epd = EPD_2in9_Portrait()
-    epd.Clear(0xff)
-    
-    epd.fill(0xff)
-    epd.text("Waveshare", 5, 10, 0x00)
-    epd.text("Pico_ePaper-2.9", 5, 40, 0x00)
-    epd.text("Raspberry Pico", 5, 70, 0x00)
-    epd.display(epd.buffer)
-    epd.delay_ms(2000)
-    
-    epd.vline(10, 90, 60, 0x00)
-    epd.vline(120, 90, 60, 0x00)
-    epd.hline(10, 90, 110, 0x00)
-    epd.hline(10, 150, 110, 0x00)
-    epd.line(10, 90, 120, 150, 0x00)
-    epd.line(120, 90, 10, 150, 0x00)
-    epd.display(epd.buffer)
-    epd.delay_ms(2000)
-    
-    epd.rect(10, 180, 50, 80, 0x00)
-    epd.fill_rect(70, 180, 50, 80, 0x00)
-    epd.display_Base(epd.buffer)
-    epd.delay_ms(2000)
-    
-    for i in range(0, 10):
-        epd.fill_rect(40, 270, 40, 10, 0xff)
-        epd.text(str(i), 60, 270, 0x00)
-        epd.display_Partial(epd.buffer)
+    import bazooka_70_clock as time_font
+    import bazooka_30_full as date_font
 
-    epd.init_4Gray()
-    epd.image4Gray.fill_rect(0, 0, 127, 74, epd.black)  
-    epd.image4Gray.text('GRAY1',10, 33, epd.white)
-    epd.image4Gray.fill_rect(0, 74, 127, 74, epd.darkgray)
-    epd.image4Gray.text('GRAY2',10, 107, epd.grayish)
-    epd.image4Gray.fill_rect(0, 148, 127, 74, epd.grayish)
-    epd.image4Gray.text('GRAY3',10, 181, epd.darkgray)
-    epd.image4Gray.fill_rect(0, 222, 127, 74, epd.white)
-    epd.image4Gray.text('GRAY4',10, 255, epd.black)
-    epd.display_4Gray(epd.buffer_4Gray)
-    epd.delay_ms(5000)
+    wri = Writer(epdl, time_font)
+    Writer.set_textpos(epd, 50, 50)  # verbose = False to suppress console output
+    #wri.printstring('Sunday\n')
+    wri.printstring('12345\n', invert=True)
+    epdl.display_partial(epdl.buffer)
+    
+    epdl.delay_ms(10000)
 
-    epd.init()
-    epd.Clear(0xff)
-    epd.delay_ms(2000)
-    print("sleep")
-    epd.sleep()
+    # epdl.init()
+    # epdl.clear(0xff)
+    # epdl.delay_ms(2000)
+    # print("sleep")
+    # epdl.sleep()
+
+def main_full_update():
+    epd.fill(0)
+    epd.show()
+    epd.wait()
+    utime.sleep(2)
+    
+    # Fonts
+    import cpmono_60_clock as time_font
+    import cpmono_30_full as date_font
+
+    wri_time = Writer(epd, time_font, verbose=False)
+    wri_time.set_clip(False, False, False)
+
+    wri_date = Writer(epd, date_font, verbose=False)
+    wri_date.set_clip(False, False, False)
+
+    for i in range(0, 30):
+        top_y_offset = 10
+        left_x_offset = 15
+        separator_x_offset = left_x_offset + 110
+        minutes_x_offset = separator_x_offset + 50
+        date_x_offset = 60
+        date_y_offset = 90
+        Writer.set_textpos(epd, top_y_offset, left_x_offset)  # verbose = False to suppress console output
+        wri_time.printstring('12')
+
+        Writer.set_textpos(epd, top_y_offset, separator_x_offset)  # verbose = False to suppress console output
+        wri_time.printstring(':')
+        
+        Writer.set_textpos(epd, top_y_offset, minutes_x_offset )  # verbose = False to suppress console output
+        wri_time.printstring(f"{i:02d}")
+        
+        Writer.set_textpos(epd, date_y_offset, date_x_offset)  # verbose = False to suppress console output
+        wri_date.printstring('14 Aug 2026')
+        epd.show()
+
+        utime.sleep(2)
+
+
+main_full_update()
