@@ -95,6 +95,7 @@ Full screen updates don't seem to seamlessly switch back to partial updates with
 * Add icons and data for the current day's weather forecast, from some yet-to-be-determined free weather api. 
 * Change to the following day's forecast sometime in the evening.
 * Add segment(s) for every 10/15 seconds passing, after working out the screen update "cost" of the extra refreshes.
+* Check for continued time running without a WiFi connection after an initial connection. Ditto for the day rollover to the next day of the week (possibly month too but lower priority, not worth checking for the year.)
 
 ### Could
 
